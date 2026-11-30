@@ -1,4 +1,3 @@
-
 name: Build UNDERWORLD APK
 
 on:
@@ -14,21 +13,21 @@ jobs:
       - name: Checkout project
         uses: actions/checkout@v4
 
+      - name: Extract Android project
+        run: |
+          unzip -o UNDERWORLD-Android-Project.zip -d .
+          ls -la underworld
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Android SDK packages
+      - name: Install Android SDK
         run: |
-          SDK="$ANDROID_HOME"
-          SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$SDKMANAGER" ]; then
-            SDKMANAGER=$(find "$SDK/cmdline-tools" -name sdkmanager -type f | head -n 1)
-          fi
-          yes | "$SDKMANAGER" --licenses
-          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -36,16 +35,13 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build UNDERWORLD
-        run: |
-          if [ -f underworld/settings.gradle ]; then
-            cd underworld
-          fi
-          gradle assembleDebug
+        working-directory: underworld
+        run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: UNDERWORLD-APK
-          path: '**/build/outputs/apk/debug/*.apk'
+          path: underworld/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           
