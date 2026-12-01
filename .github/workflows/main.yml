@@ -15,8 +15,10 @@ jobs:
 
       - name: Extract Android project
         run: |
-          UNDERWORLD-Android-Project-v3.0.zip
+          unzip -o UNDERWORLD-Android-Project-v3.0.zip -d .
+          ls -la
           ls -la underworld
+          
 
       - name: Set up Java
         uses: actions/setup-java@v4
